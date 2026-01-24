@@ -110,7 +110,7 @@ class AirDropClient:
                 self.receiver_host,
                 self.receiver_port,
                 interface_name=self.config.interface,
-                context=self.config.get_ssl_context(),
+                context=self.config.get_client_ssl_context(),
             )
         self.http_conn.request("POST", url, body=body, headers=_headers)
         http_resp = self.http_conn.getresponse()

@@ -154,14 +154,22 @@ class AirDropConfig:
             check=True,
         )
 
-    def get_ssl_context(self):
-
-        ctx = ssl.SSLContext(  # lgtm[py/insecure-protocol], TODO see https://github.com/Semmle/ql/issues/2554
-            ssl.PROTOCOL_TLS
+    def get_server_ssl_context(self):
+        ctx = ssl.create_default_context(
+            ssl.Purpose.CLIENT_AUTH, cafile=self.root_ca_file
         )
-        ctx.options |= ssl.OP_NO_TLSv1  # TLSv1.0 is insecure
         ctx.load_cert_chain(self.cert_file, keyfile=self.key_file)
-        ctx.load_verify_locations(cafile=self.root_ca_file)
+        ctx.verify_mode = (
+            ssl.CERT_NONE
+        )  # we accept self-signed certificates as does Apple
+        return ctx
+
+    def get_client_ssl_context(self):
+        ctx = ssl.create_default_context(
+            ssl.Purpose.SERVER_AUTH, cafile=self.root_ca_file
+        )
+        ctx.load_cert_chain(self.cert_file, keyfile=self.key_file)
+        ctx.check_hostname = False
         ctx.verify_mode = (
             ssl.CERT_NONE
         )  # we accept self-signed certificates as does Apple

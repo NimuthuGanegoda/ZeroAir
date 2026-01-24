@@ -106,7 +106,7 @@ class AirDropServer:
         if self.config.interface == "awdl0" and platform.system() == "Darwin":
             httpd.socket.setsockopt(socket.SOL_SOCKET, 0x1104, 1)
 
-        httpd.socket = self.config.get_ssl_context().wrap_socket(
+        httpd.socket = self.config.get_server_ssl_context().wrap_socket(
             sock=httpd.socket, server_side=True
         )
 
