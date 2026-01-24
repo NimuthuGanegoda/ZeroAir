@@ -23,7 +23,9 @@ import logging
 import os
 import platform
 import plistlib
+import queue
 import socket
+import threading
 from http.client import HTTPSConnection
 
 import fleep
@@ -84,6 +86,48 @@ class AirDropBrowser:
         logger.debug(f"Remove service {name}")
         if self.callback_remove is not None:
             self.callback_remove(info)
+
+
+class ArchiveGenerator:
+    """
+    Generates an archive stream in chunks using a background thread.
+    """
+
+    def __init__(self, file_path):
+        self.file_path = file_path
+        self.queue = queue.Queue(maxsize=10)
+        self.thread = threading.Thread(target=self._run_archive, daemon=True)
+        self.exception = None
+        self.thread.start()
+
+    def _run_archive(self):
+        try:
+            def write_cb(data):
+                self.queue.put(data)
+                return len(data)
+
+            with libarchive.custom_writer(
+                write_cb,
+                "cpio",
+                filter_name="gzip",
+                archive_write_class=AbsArchiveWrite,
+            ) as archive:
+                for f in [self.file_path]:
+                    ff = os.path.basename(f)
+                    archive.add_abs_file(f, os.path.join(".", ff))
+        except Exception as e:
+            self.exception = e
+        finally:
+            self.queue.put(None)
+
+    def __iter__(self):
+        while True:
+            chunk = self.queue.get()
+            if chunk is None:
+                if self.exception:
+                    raise self.exception
+                break
+            yield chunk
 
 
 class AirDropClient:
@@ -201,23 +245,11 @@ class AirDropClient:
             "Content-Type": "application/x-cpio",
         }
 
-        # Create archive in memory ...
-        stream = io.BytesIO()
-        with libarchive.custom_writer(
-            stream.write,
-            "cpio",
-            filter_name="gzip",
-            archive_write_class=AbsArchiveWrite,
-        ) as archive:
-            for f in [file_path]:
-                ff = os.path.basename(f)
-                archive.add_abs_file(f, os.path.join(".", ff))
-        stream.seek(0)
+        # Create archive in generator ...
+        stream = ArchiveGenerator(file_path)
 
         # ... then send in chunked mode
         success, _ = self.send_POST("/Upload", stream, headers=headers)
-
-        # TODO better: write archive chunk whenever send_POST does a read to avoid having the whole archive in memory
 
         return success
 
