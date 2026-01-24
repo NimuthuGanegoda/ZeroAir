@@ -154,15 +154,23 @@ class AirDropConfig:
             check=True,
         )
 
-    def get_client_ssl_context(self):
-        ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH, cafile=self.root_ca_file)
+    def get_server_ssl_context(self):
+        ctx = ssl.create_default_context(
+            ssl.Purpose.CLIENT_AUTH, cafile=self.root_ca_file
+        )
         ctx.load_cert_chain(self.cert_file, keyfile=self.key_file)
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
+        ctx.verify_mode = (
+            ssl.CERT_NONE
+        )  # we accept self-signed certificates as does Apple
         return ctx
 
-    def get_server_ssl_context(self):
-        ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH, cafile=self.root_ca_file)
+    def get_client_ssl_context(self):
+        ctx = ssl.create_default_context(
+            ssl.Purpose.SERVER_AUTH, cafile=self.root_ca_file
+        )
         ctx.load_cert_chain(self.cert_file, keyfile=self.key_file)
-        ctx.verify_mode = ssl.CERT_NONE
+        ctx.check_hostname = False
+        ctx.verify_mode = (
+            ssl.CERT_NONE
+        )  # we accept self-signed certificates as does Apple
         return ctx
