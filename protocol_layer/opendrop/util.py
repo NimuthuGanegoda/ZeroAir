@@ -164,12 +164,14 @@ class AirDropUtil:
         debug_file_path = os.path.join(config.debug_dir, file_name)
         with open(debug_file_path, "wb") as file:
             if hasattr(data, "read"):
-                while True:
-                    chunk = data.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    file.write(chunk)
-                data.seek(0)  # reset cursor position
+                try:
+                    if hasattr(data, "seekable") and not data.seekable():
+                        file.write(b"<non-seekable stream>")
+                    else:
+                        file.write(data.read())
+                        data.seek(0)  # reset cursor position
+                except (AttributeError, io.UnsupportedOperation, OSError):
+                    file.write(b"<stream content not available for debug>")
             else:  # assume bytes-like
                 file.write(data)
 
@@ -191,7 +193,12 @@ class AbsArchiveWrite(ArchiveWrite):
                     r = read_next_header2(read_p, entry_p)
                     if r == ARCHIVE_EOF:
                         break
-                    entry_update_pathname_utf8(entry_p, store_path.encode("utf-8"))
+
+                    pathname = store_path
+                    if not isinstance(pathname, bytes):
+                        pathname = pathname.encode('utf-8')
+                    entry_update_pathname_utf8(entry_p, pathname)
+
                     read_disk_descend(read_p)
                     write_header(write_p, entry_p)
                     try:

@@ -248,11 +248,36 @@ class AirDropClient:
             "Content-Type": "application/x-cpio",
         }
 
-        # Create archive in generator ...
-        stream = ArchiveGenerator(file_path)
+        # Create pipe for streaming
+        r_fd, w_fd = os.pipe()
+        r_file = os.fdopen(r_fd, "rb")
+        w_file = os.fdopen(w_fd, "wb")
 
-        # ... then send in chunked mode
-        success, _ = self.send_POST("/Upload", stream, headers=headers)
+        def writer_thread():
+            try:
+                with libarchive.custom_writer(
+                    w_file.write,
+                    "cpio",
+                    filter_name="gzip",
+                    archive_write_class=AbsArchiveWrite,
+                ) as archive:
+                    for f in [file_path]:
+                        ff = os.path.basename(f)
+                        archive.add_abs_file(f, os.path.join(".", ff))
+            except Exception as e:
+                logger.error(f"Archive creation failed: {e}")
+            finally:
+                w_file.close()
+
+        t = threading.Thread(target=writer_thread)
+        t.start()
+
+        try:
+            # ... then send in chunked mode
+            success, _ = self.send_POST("/Upload", r_file, headers=headers)
+        finally:
+            r_file.close()
+            t.join()
 
         return success
 
