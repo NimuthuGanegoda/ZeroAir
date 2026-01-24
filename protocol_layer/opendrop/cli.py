@@ -21,6 +21,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -30,6 +31,33 @@ from .config import AirDropConfig, AirDropReceiverFlags
 from .server import AirDropServer
 
 logger = logging.getLogger(__name__)
+
+
+def canonicalize_email(email):
+    """
+    Canonicalize email address:
+    - Lowercase
+    - Remove tag (everything between + and @)
+    """
+    if not email:
+        return email
+    email = email.lower()
+    if "@" in email:
+        local, domain = email.rsplit("@", 1)
+        if "+" in local:
+            local = local.split("+", 1)[0]
+        return f"{local}@{domain}"
+    return email
+
+
+def canonicalize_phone(phone):
+    """
+    Canonicalize phone number:
+    - Remove all non-digit characters
+    """
+    if not phone:
+        return phone
+    return re.sub(r"\D", "", phone)
 
 
 def main():
@@ -77,11 +105,9 @@ class AirDropCli:
         else:
             logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-        # TODO put emails and phone in canonical form (lower case, no '+' sign, etc.)
-
         self.config = AirDropConfig(
-            email=args.email,
-            phone=args.phone,
+            email=[canonicalize_email(e) for e in args.email] if args.email else [],
+            phone=[canonicalize_phone(p) for p in args.phone] if args.phone else [],
             computer_name=args.name,
             computer_model=args.model,
             debug=args.debug,
