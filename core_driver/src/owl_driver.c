@@ -41,8 +41,9 @@ int awdl_tx(const uint8_t* frame_data, size_t length) {
         return -1;
     }
 
-    printf("[CORE_DRIVER] Transmitting %zu bytes on %s\n", length, current_interface);
     // In real implementation: pcap_sendpacket(...)
+    (void)length;     // Suppress unused parameter warning
+    (void)frame_data; // Suppress unused parameter warning
 
     return 0;
 }
