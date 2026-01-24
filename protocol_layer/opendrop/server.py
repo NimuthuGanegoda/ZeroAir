@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+
 import io
 import json
 import logging
@@ -106,7 +107,7 @@ class AirDropServer:
         if self.config.interface == "awdl0" and platform.system() == "Darwin":
             httpd.socket.setsockopt(socket.SOL_SOCKET, 0x1104, 1)
 
-        httpd.socket = self.config.get_ssl_context().wrap_socket(
+        httpd.socket = self.config.get_server_ssl_context().wrap_socket(
             sock=httpd.socket, server_side=True
         )
 
@@ -119,6 +120,7 @@ class AirDropServer:
     def stop(self):
         self.zeroconf.unregister_all_services()
         self.http_server.shutdown()
+        self.http_server.server_close()
 
     def get_properties(self):
         properties = {b"flags": str(self.config.flags).encode("utf-8")}

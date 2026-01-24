@@ -23,6 +23,7 @@ import logging
 import os
 import platform
 import plistlib
+import queue
 import socket
 import threading
 from http.client import HTTPSConnection
@@ -86,6 +87,51 @@ class AirDropBrowser:
         if self.callback_remove is not None:
             self.callback_remove(info)
 
+    def update_service(self, zeroconf, service_type, name):
+        pass
+
+
+class ArchiveGenerator:
+    """
+    Generates an archive stream in chunks using a background thread.
+    """
+
+    def __init__(self, file_path):
+        self.file_path = file_path
+        self.queue = queue.Queue(maxsize=10)
+        self.thread = threading.Thread(target=self._run_archive, daemon=True)
+        self.exception = None
+        self.thread.start()
+
+    def _run_archive(self):
+        try:
+            def write_cb(data):
+                self.queue.put(data)
+                return len(data)
+
+            with libarchive.custom_writer(
+                write_cb,
+                "cpio",
+                filter_name="gzip",
+                archive_write_class=AbsArchiveWrite,
+            ) as archive:
+                for f in [self.file_path]:
+                    ff = os.path.basename(f)
+                    archive.add_abs_file(f, os.path.join(".", ff))
+        except Exception as e:
+            self.exception = e
+        finally:
+            self.queue.put(None)
+
+    def __iter__(self):
+        while True:
+            chunk = self.queue.get()
+            if chunk is None:
+                if self.exception:
+                    raise self.exception
+                break
+            yield chunk
+
 
 class AirDropClient:
     def __init__(self, config, receiver):
@@ -111,7 +157,7 @@ class AirDropClient:
                 self.receiver_host,
                 self.receiver_port,
                 interface_name=self.config.interface,
-                context=self.config.get_ssl_context(),
+                context=self.config.get_client_ssl_context(),
             )
         self.http_conn.request("POST", url, body=body, headers=_headers)
         http_resp = self.http_conn.getresponse()
