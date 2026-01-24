@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
+
 import io
 import json
 import logging
@@ -119,6 +120,7 @@ class AirDropServer:
     def stop(self):
         self.zeroconf.unregister_all_services()
         self.http_server.shutdown()
+        self.http_server.server_close()
 
     def get_properties(self):
         properties = {b"flags": str(self.config.flags).encode("utf-8")}
