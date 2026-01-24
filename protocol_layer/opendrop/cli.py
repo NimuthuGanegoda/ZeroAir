@@ -173,8 +173,10 @@ class AirDropCli:
         client = AirDropClient(self.config, (address, int(port)))
         try:
             flags = int(info.properties[b"flags"])
-        except KeyError:
-            # TODO in some cases, `flags` are not set in service info; for now we'll try anyway
+        except (KeyError, ValueError):
+            logger.warning(
+                f"Receiver {identifier} has missing or invalid flags in service info, assuming SUPPORTS_DISCOVER_MAYBE"
+            )
             flags = AirDropReceiverFlags.SUPPORTS_DISCOVER_MAYBE
 
         if flags & AirDropReceiverFlags.SUPPORTS_DISCOVER_MAYBE:
