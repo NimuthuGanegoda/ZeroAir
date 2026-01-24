@@ -163,7 +163,11 @@ class AirDropUtil:
         debug_file_path = os.path.join(config.debug_dir, file_name)
         with open(debug_file_path, "wb") as file:
             if hasattr(data, "read"):
-                file.write(data.read())
+                while True:
+                    chunk = data.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    file.write(chunk)
                 data.seek(0)  # reset cursor position
             else:  # assume bytes-like
                 file.write(data)
