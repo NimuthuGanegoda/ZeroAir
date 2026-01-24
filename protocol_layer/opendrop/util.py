@@ -27,6 +27,7 @@ from libarchive.ffi import (  # pylint: disable=no-name-in-module
     ARCHIVE_EOF,
     entry_clear,
     entry_sourcepath,
+    entry_update_pathname_utf8,
     read_disk_descend,
     read_next_header2,
     write_data,
@@ -163,8 +164,14 @@ class AirDropUtil:
         debug_file_path = os.path.join(config.debug_dir, file_name)
         with open(debug_file_path, "wb") as file:
             if hasattr(data, "read"):
-                file.write(data.read())
-                data.seek(0)  # reset cursor position
+                try:
+                    if hasattr(data, "seekable") and not data.seekable():
+                        file.write(b"<non-seekable stream>")
+                    else:
+                        file.write(data.read())
+                        data.seek(0)  # reset cursor position
+                except (AttributeError, io.UnsupportedOperation, OSError):
+                    file.write(b"<stream content not available for debug>")
             else:  # assume bytes-like
                 file.write(data)
 
@@ -181,13 +188,17 @@ class AbsArchiveWrite(ArchiveWrite):
             block_size = 10240  # pragma: no cover
 
         with new_archive_entry() as entry_p:
-            entry = ArchiveEntry(None, entry_p)
             with new_archive_read_disk(path) as read_p:
                 while True:
                     r = read_next_header2(read_p, entry_p)
                     if r == ARCHIVE_EOF:
                         break
-                    entry.pathname = store_path
+
+                    pathname = store_path
+                    if not isinstance(pathname, bytes):
+                        pathname = pathname.encode('utf-8')
+                    entry_update_pathname_utf8(entry_p, pathname)
+
                     read_disk_descend(read_p)
                     write_header(write_p, entry_p)
                     try:
