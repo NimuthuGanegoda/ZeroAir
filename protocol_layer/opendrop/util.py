@@ -27,6 +27,7 @@ from libarchive.ffi import (  # pylint: disable=no-name-in-module
     ARCHIVE_EOF,
     entry_clear,
     entry_sourcepath,
+    entry_update_pathname_utf8,
     read_disk_descend,
     read_next_header2,
     write_data,
@@ -111,7 +112,7 @@ class AirDropUtil:
             pass  # no EXIF data available
 
         # Big image
-        im.thumbnail((540, 540), Image.ANTIALIAS)
+        im.thumbnail((540, 540), Image.Resampling.LANCZOS)
         img_bytes = io.BytesIO()
         im.save(img_bytes, format="JPEG2000")
         file_icon = img_bytes.getvalue()
@@ -163,7 +164,11 @@ class AirDropUtil:
         debug_file_path = os.path.join(config.debug_dir, file_name)
         with open(debug_file_path, "wb") as file:
             if hasattr(data, "read"):
-                file.write(data.read())
+                while True:
+                    chunk = data.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    file.write(chunk)
                 data.seek(0)  # reset cursor position
             else:  # assume bytes-like
                 file.write(data)
@@ -181,13 +186,12 @@ class AbsArchiveWrite(ArchiveWrite):
             block_size = 10240  # pragma: no cover
 
         with new_archive_entry() as entry_p:
-            entry = ArchiveEntry(None, entry_p)
             with new_archive_read_disk(path) as read_p:
                 while True:
                     r = read_next_header2(read_p, entry_p)
                     if r == ARCHIVE_EOF:
                         break
-                    entry.pathname = store_path
+                    entry_update_pathname_utf8(entry_p, store_path.encode("utf-8"))
                     read_disk_descend(read_p)
                     write_header(write_p, entry_p)
                     try:
