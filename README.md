@@ -1,6 +1,6 @@
-# Aether
+# ZeroAir
 
-**Aether** is an open-source initiative to re-engineer Apple's AirDrop protocol for Windows and Linux ecosystems. This project bridges the gap between closed Apple devices and the rest of the world, enabling seamless peer-to-peer file sharing.
+**ZeroAir** is an open-source initiative to re-engineer Apple's AirDrop protocol for Windows and Linux ecosystems. This project bridges the gap between closed Apple devices and the rest of the world, enabling seamless peer-to-peer file sharing.
 
 ## Mission
 
