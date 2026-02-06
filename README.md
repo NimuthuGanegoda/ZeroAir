@@ -1,67 +1,66 @@
-# ZeroAir
+# Windows to iPhone AirDrop-like Application
 
-**ZeroAir** is an open-source initiative to re-engineer Apple's AirDrop protocol for Windows and Linux ecosystems. This project bridges the gap between closed Apple devices and the rest of the world, enabling seamless peer-to-peer file sharing.
+## About
 
-## Mission
+This project implements a Windows to iPhone AirDrop-like application that runs in the background and enables file transfers between Windows and iPhone devices. It builds upon the OpenDrop open source AirDrop implementation to provide cross-platform file sharing capabilities.
 
-The goal of Aether is to provide a robust, cross-platform implementation of the Apple Wireless Direct Link (AWDL) and AirDrop protocols. By combining a high-performance C-based core driver with a flexible Python protocol layer, Aether aims to deliver a stable and performant experience on non-Apple hardware.
+The solution includes:
+- A background service that runs continuously to handle file transfers
+- Device discovery using mDNS (multicast DNS) 
+- Secure file transmission using the AirDrop protocol
+- Support for both sending files from Windows to iPhone and receiving files
+- Command-line interface for easy integration and automation
 
-## Project Structure
+## Research Summary
 
-The repository is organized into three main components:
+AirDrop uses a combination of Wi-Fi and Bluetooth to wirelessly share files between Apple devices. The protocol involves:
+1. **Discovery**: Using mDNS to discover nearby devices advertising `_airdrop._tcp.local.` services
+2. **Transport**: Using HTTPS over IPv6 link-local addresses with custom certificates
+3. **Authentication**: Using device-specific certificates for authentication
+4. **File Transfer**: Transferring files using multipart HTTP POST requests with cpio/gzip archives
 
-*   **`core_driver/`** (C): The low-level network interface and driver. This component handles frame injection, monitor mode, and interaction with the wireless network card. It is based on the [OWL](https://github.com/seemoo-lab/owl) project.
-*   **`protocol_layer/`** (Python): The high-level AirDrop protocol implementation. This layer handles TLS handshakes, HTTP servers, mDNS discovery, and file transfer logic. It calls into the `core_driver` for packet transmission. It is based on [OpenDrop](https://github.com/seemoo-lab/opendrop).
-*   **`ui_tray/`** (Planned): A system tray application to provide a user-friendly interface for discovering devices and sharing files.
+## Installation
 
-## Windows & Linux Compatibility
-
-Aether is designed to be cross-platform, but there are important differences in the underlying network stack requirements:
-
-### Linux
-*   **Requirements**: Standard `libpcap` and a Wi-Fi card capable of Monitor Mode and Frame Injection.
-*   **Driver**: Uses `packet_mmap` or standard raw sockets via `libpcap`.
-
-### Windows
-*   **Requirements**: **Npcap** (installed in "WinPcap API-compatible Mode") is strictly required. Standard WinPcap is deprecated and may not work.
-*   **Driver**: The C core must be compiled against the Npcap SDK.
-*   **Porting Note**: Files in `core_driver/src` referencing `<pcap.h>` or `<arpa/inet.h>` will need Windows-specific equivalents (e.g., `Winsock2.h`). The current stub implementation contains notes on where these changes are needed.
-
-## Credits & Acknowledgements
-
-This project is heavily based on the groundbreaking research and open-source code provided by the **Secure Mobile Networking Lab (SEEMOO)** at the Technical University of Darmstadt.
-
-*   **OpenDrop**: [https://github.com/seemoo-lab/opendrop](https://github.com/seemoo-lab/opendrop)
-*   **OWL (Open Wireless Link)**: [https://github.com/seemoo-lab/owl](https://github.com/seemoo-lab/owl)
-
-We express our sincere gratitude to the original authors:
-*   Milan Stute
-*   Alexander Heinrich
-*   Matthias Hollick
-*   And the entire SEEMOO team.
-
-## Building from Source
-
-### Prerequisites
-*   CMake >= 3.10
-*   GCC or Clang (Linux), MSVC (Windows)
-*   Python 3.8+
-
-### Build Core Driver
 ```bash
-cd core_driver
-mkdir build && cd build
-cmake ..
-make
+pip install -e protocol_layer/
 ```
 
-### Run Protocol Layer
+## Usage
+
+### Run as a background service:
 ```bash
-cd protocol_layer
-pip install -r requirements.txt
-python -m opendrop.driver_bridge
+python airdrop_service.py --daemon
 ```
 
-## License
+### List discovered devices:
+```bash
+python airdrop_service.py --list-devices
+```
 
-Aether is licensed under the **GNU General Public License v3.0**, inheriting the license from the original OpenDrop and OWL projects.
+### Send a file to an iPhone:
+```bash
+python airdrop_service.py --send-file /path/to/file --target-device iPhoneName
+```
+
+### Run with custom settings:
+```bash
+python airdrop_service.py --interface wlan0 --port 8772 --received-dir /path/to/receive/dir
+```
+
+## Components
+
+- `RESEARCH.md` - Detailed research on AirDrop protocol and implementation strategy
+- `background_airdrop.py` - Basic background application implementation
+- `airdrop_service.py` - Advanced service with enhanced features and better device management
+- `protocol_layer/` - Core OpenDrop implementation providing the underlying AirDrop protocol support
+
+## Notes
+
+- The application requires both Windows and iPhone to be on the same Wi-Fi network
+- IPv6 support is required for proper operation
+- For best results, ensure firewall settings allow mDNS and HTTPS traffic
+- The service creates self-signed certificates for secure communication
+
+## Disclaimer
+
+This project is an open-source implementation inspired by Apple's AirDrop. It may not work with all iOS versions due to Apple's proprietary implementation details. Use at your own risk.
