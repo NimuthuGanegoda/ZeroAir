@@ -100,6 +100,7 @@ class AirDropConfig:
         self.flags = (
             AirDropReceiverFlags.SUPPORTS_MIXED_TYPES
             | AirDropReceiverFlags.SUPPORTS_DISCOVER_MAYBE
+            | AirDropReceiverFlags.SUPPORTS_DVZIP
         )
 
         self.root_ca_file = os.path.join(
