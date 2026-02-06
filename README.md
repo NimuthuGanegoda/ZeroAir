@@ -1,8 +1,15 @@
-# Windows to iPhone AirDrop-like Application
+# Windows to iPhone/Android AirDrop-like Application
 
 ## About
 
-This project implements a Windows to iPhone AirDrop-like application that runs in the background and enables file transfers between Windows and iPhone devices. It builds upon the OpenDrop open source AirDrop implementation to provide cross-platform file sharing capabilities.
+This project implements a Windows to iPhone and Android (via Quick Share) AirDrop-like application that runs in the background and enables file transfers between Windows, iPhone, and Android devices. It builds upon the OpenDrop open source AirDrop implementation to provide cross-platform file sharing capabilities.
+
+## Android Support
+
+This application supports file transfers with Android devices using Google's Quick Share with AirDrop interoperability.
+- **Requirements**: Android device with Quick Share and AirDrop support (Pixel 10 family or newer).
+- **Visibility**: Ensure the Android device is set to "Everyone" visibility mode for discovery.
+- **Compatibility**: The application mimics a standard AirDrop peer, ensuring seamless discovery and transfer.
 
 The solution includes:
 - A background service that runs continuously to handle file transfers
