@@ -1,12 +1,14 @@
 import ctypes
 import os
 import sys
-from ctypes import c_int, c_char_p, POINTER, c_uint8, c_size_t
+from ctypes import POINTER, c_char_p, c_int, c_size_t, c_uint8
+
 
 class AetherDriver:
     """
     Bridge to the C-based Aether Core Driver (OWL).
     """
+
     def __init__(self, lib_path=None):
         if not lib_path:
             # Attempt to locate the shared library relative to this script for development
@@ -22,17 +24,21 @@ class AetherDriver:
             #   core_driver/build/libaether_driver.so
             #   protocol_layer/opendrop/driver_bridge.py
             # Go up two levels: opendrop -> protocol_layer -> root
-            repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
+            repo_root = os.path.abspath(
+                os.path.join(os.path.dirname(__file__), "../../")
+            )
             lib_path = os.path.join(repo_root, "core_driver", "build", lib_name)
 
             if not os.path.exists(lib_path):
-                 # Fallback to system search
-                 lib_path = lib_name
+                # Fallback to system search
+                lib_path = lib_name
 
         try:
             self._lib = ctypes.CDLL(lib_path)
         except OSError as e:
-            raise RuntimeError(f"Could not load Aether Driver library at '{lib_path}'. Make sure it is compiled.") from e
+            raise RuntimeError(
+                f"Could not load Aether Driver library at '{lib_path}'. Make sure it is compiled."
+            ) from e
 
         # Setup function signatures
 
@@ -50,7 +56,7 @@ class AetherDriver:
 
     def init_interface(self, interface_name: str):
         """Initialize the AWDL interface."""
-        res = self._lib.awdl_init(interface_name.encode('utf-8'))
+        res = self._lib.awdl_init(interface_name.encode("utf-8"))
         if res != 0:
             raise RuntimeError(f"Failed to initialize interface {interface_name}")
 
@@ -67,6 +73,7 @@ class AetherDriver:
     def close(self):
         """Cleanup driver resources."""
         self._lib.awdl_close()
+
 
 # Example usage (for testing)
 if __name__ == "__main__":

@@ -196,7 +196,7 @@ class AbsArchiveWrite(ArchiveWrite):
 
                     pathname = store_path
                     if not isinstance(pathname, bytes):
-                        pathname = pathname.encode('utf-8')
+                        pathname = pathname.encode("utf-8")
                     entry_update_pathname_utf8(entry_p, pathname)
 
                     read_disk_descend(read_p)

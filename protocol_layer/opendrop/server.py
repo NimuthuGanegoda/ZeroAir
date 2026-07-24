@@ -193,13 +193,13 @@ class AirDropServerHandler(BaseHTTPRequestHandler):
             #         'HeifSubtypes': ['public.avci', 'public.heic', 'public.heif']
             #     }
             # },
-            'Vendor': {
-                'com.apple': {
-                    'OSVersion': [14, 5, 0],
-                    'OSBuildVersion': '23F79',
-                    'LivePhotoFormatVersion': '1'
+            "Vendor": {
+                "com.apple": {
+                    "OSVersion": [14, 5, 0],
+                    "OSBuildVersion": "23F79",
+                    "LivePhotoFormatVersion": "1",
                 }
-            }
+            },
         }
         media_capabilities_json = json.JSONEncoder().encode(media_capabilities)
         media_capabilities_binary = media_capabilities_json.encode("utf-8")

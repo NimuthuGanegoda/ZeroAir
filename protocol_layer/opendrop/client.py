@@ -105,6 +105,7 @@ class ArchiveGenerator:
 
     def _run_archive(self):
         try:
+
             def write_cb(data):
                 self.queue.put(data)
                 return len(data)
