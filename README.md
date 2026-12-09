@@ -60,6 +60,7 @@ python airdrop_service.py --interface wlan0 --port 8772 --received-dir /path/to/
 - `background_airdrop.py` - Basic background application implementation
 - `airdrop_service.py` - Advanced service with enhanced features and better device management
 - `protocol_layer/` - Core OpenDrop implementation providing the underlying AirDrop protocol support
+- `owly/` - Vendored Owly Linux/AWDL implementation for hardware, radio, and AirDrop integration
 
 ## Notes
 
