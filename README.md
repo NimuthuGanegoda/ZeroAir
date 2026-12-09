@@ -68,7 +68,7 @@ Owly can be built as a Debian package that includes `owlyd`, the `owly` CLI,
 D-Bus and polkit policies, NetworkManager configuration, and systemd integration:
 
 ```sh
-sudo apt-get install build-essential ca-certificates curl dpkg-dev pkg-config
+sudo apt-get install build-essential ca-certificates curl dpkg-dev pkg-config libpcap-dev
 make deb
 sudo apt install ./owly_*.deb
 sudo systemctl daemon-reload

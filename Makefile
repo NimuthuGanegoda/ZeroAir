@@ -1,7 +1,11 @@
-.PHONY: deb owly-check owly-test owly-clean
+.PHONY: deb core-driver owly-check owly-test owly-clean
 
 deb:
 	./packaging/build-debian.sh
+
+core-driver:
+	cmake -S core_driver -B core_driver/build
+	cmake --build core_driver/build
 
 owly-check:
 	cd owly && cargo fmt --all --check

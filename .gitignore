@@ -14,3 +14,4 @@ __pycache__/
 
 # Native package build artifacts
 *.deb
+core_driver/build/
