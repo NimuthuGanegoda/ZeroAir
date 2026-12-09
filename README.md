@@ -62,6 +62,22 @@ python airdrop_service.py --interface wlan0 --port 8772 --received-dir /path/to/
 - `protocol_layer/` - Core OpenDrop implementation providing the underlying AirDrop protocol support
 - `owly/` - Vendored Owly Linux/AWDL implementation for hardware, radio, and AirDrop integration
 
+## Debian/Ubuntu package
+
+Owly can be built as a Debian package that includes `owlyd`, the `owly` CLI,
+D-Bus and polkit policies, NetworkManager configuration, and systemd integration:
+
+```sh
+sudo apt-get install build-essential ca-certificates curl dpkg-dev pkg-config
+make deb
+sudo apt install ./owly_*.deb
+sudo systemctl daemon-reload
+owly doctor
+```
+
+Rust 1.88 or newer is required. The upstream package build is located in
+[`owly/packaging/package.sh`](/workspaces/ZeroAir/owly/packaging/package.sh).
+
 ## Notes
 
 - The application requires both Windows and iPhone to be on the same Wi-Fi network
